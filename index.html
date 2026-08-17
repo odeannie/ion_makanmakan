@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ION Orchard Food Directory — Doraemon Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --dora-blue:#0098DA;
+    --dora-blue-deep:#0067A6;
+    --dora-blue-dark:#003E73;
+    --dora-red:#E93323;
+    --dora-yellow:#FFD400;
+    --dora-white:#FDFEFF;
+    --ink:#0B2439;
+    --ink-soft:#3E5B72;
+    --card-bg:#ffffff;
+    --ring:rgba(0,152,218,0.18);
+    --radius-lg:28px;
+    --radius-md:18px;
+    --radius-sm:12px;
+    --shadow:0 10px 30px rgba(0,62,115,0.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Nunito', sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 500px at 15% -10%, #CFF0FF 0%, transparent 60%),
+      radial-gradient(1000px 500px at 110% 10%, #FFE8B0 0%, transparent 55%),
+      var(--dora-white);
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{
+    font-family:'Baloo 2', sans-serif;
+  }
+  a{color:inherit;text-decoration:none;}
+  button{font-family:'Nunito', sans-serif;}
+
+  /* ---------- Credit / top bar ---------- */
+  .credit-bar{
+    background:var(--dora-blue-dark);
+    color:#EAF7FF;
+    font-size:0.85rem;
+    padding:9px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+    text-align:center;
+  }
+  .credit-bar strong{color:var(--dora-yellow);font-weight:800;}
+  .whatsapp-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:#25D366;
+    color:#fff;
+    font-weight:800;
+    padding:6px 14px;
+    border-radius:999px;
+    box-shadow:0 3px 0 #17a34e;
+    transition:transform .15s ease;
+  }
+  .whatsapp-pill:hover{transform:translateY(-1px);}
+  .whatsapp-pill svg{width:16px;height:16px;fill:#fff;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    padding:52px 24px 40px;
+    text-align:center;
+    overflow:hidden;
+  }
+  .bell{
+    width:70px;height:70px;
+    margin:0 auto 14px;
+    display:block;
+  }
+  .hero h1{
+    font-size:clamp(2rem, 5vw, 3.2rem);
+    color:var(--dora-blue-dark);
+    margin:0 0 8px;
+    font-weight:800;
+    letter-spacing:.5px;
+  }
+  .hero h1 span{color:var(--dora-red);}
+  .hero p{
+    color:var(--ink-soft);
+    font-size:1.05rem;
+    max-width:620px;
+    margin:0 auto;
+    font-weight:600;
+  }
+  .whisker{
+    position:absolute;
+    top:38px;
+    height:2px;
+    background:var(--ink);
+    opacity:.15;
+    border-radius:2px;
+  }
+
+  /* ---------- Pocket filter bar ---------- */
+  .pocket-wrap{
+    max-width:1080px;
+    margin:0 auto 36px;
+    padding:0 20px;
+  }
+  .pocket{
+    background:linear-gradient(180deg,#FFFFFF 0%, #EAF8FF 100%);
+    border:4px solid var(--dora-blue);
+    border-top:none;
+    border-radius:0 0 var(--radius-lg) var(--radius-lg);
+    box-shadow:var(--shadow);
+    padding:26px 26px 22px;
+    position:relative;
+  }
+  .pocket::before{
+    content:"";
+    position:absolute;
+    top:-4px;left:-4px;right:-4px;
+    height:26px;
+    background:var(--dora-blue);
+    border-radius:999px 999px 0 0;
+    border:4px solid var(--dora-blue);
+  }
+  .pocket-inner{margin-top:6px;}
+  .search-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+  }
+  .search-row input[type="text"]{
+    flex:1;
+    min-width:200px;
+    padding:12px 16px;
+    border-radius:999px;
+    border:2px solid var(--ring);
+    font-size:0.95rem;
+    font-weight:600;
+    outline:none;
+    background:#fff;
+  }
+  .search-row input[type="text"]:focus{border-color:var(--dora-blue);}
+  .btn-random{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    background:var(--dora-red);
+    color:#fff;
+    font-weight:800;
+    font-size:0.9rem;
+    padding:12px 20px;
+    border-radius:999px;
+    border:none;
+    cursor:pointer;
+    box-shadow:0 3px 0 #B4241A;
+    transition:transform .15s ease, filter .15s ease;
+    white-space:nowrap;
+  }
+  .btn-random:hover{filter:brightness(1.06);transform:translateY(-1px);}
+  .btn-random:active{transform:translateY(1px);box-shadow:0 1px 0 #B4241A;}
+  .btn-random svg{width:16px;height:16px;flex-shrink:0;}
+  .card.picked{
+    animation:pickPulse 1.1s ease;
+    outline:4px solid var(--dora-yellow);
+    outline-offset:2px;
+  }
+  @keyframes pickPulse{
+    0%{transform:scale(1);}
+    25%{transform:scale(1.035);}
+    50%{transform:scale(1);}
+    70%{transform:scale(1.02);}
+    100%{transform:scale(1);}
+  }
+  .filter-group{margin-bottom:14px;}
+  .filter-group:last-child{margin-bottom:0;}
+  .filter-label{
+    font-size:0.78rem;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--dora-blue-deep);
+    margin-bottom:8px;
+    display:block;
+  }
+  .chip-row{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    border:2px solid var(--ring);
+    background:#fff;
+    color:var(--ink-soft);
+    font-weight:700;
+    font-size:0.85rem;
+    padding:7px 15px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .chip:hover{border-color:var(--dora-blue);color:var(--dora-blue-deep);}
+  .chip.active{
+    background:var(--dora-blue);
+    border-color:var(--dora-blue);
+    color:#fff;
+  }
+  .chip.active.price-chip{background:var(--dora-yellow);border-color:var(--dora-yellow);color:#5A4400;}
+  .results-count{
+    font-size:0.85rem;
+    color:var(--ink-soft);
+    font-weight:700;
+    margin-top:14px;
+  }
+  .results-count b{color:var(--dora-red);}
+
+  /* ---------- Grid ---------- */
+  .grid{
+    max-width:1080px;
+    margin:0 auto;
+    padding:0 20px 70px;
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(280px,1fr));
+    gap:22px;
+  }
+  .card{
+    background:var(--card-bg);
+    border-radius:var(--radius-md);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    border:1px solid #E5F2FA;
+    display:flex;
+    flex-direction:column;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .card:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(0,62,115,0.18);}
+  .card-top{
+    background:linear-gradient(135deg, var(--dora-blue) 0%, var(--dora-blue-deep) 100%);
+    padding:16px 18px;
+    position:relative;
+  }
+  .card-top .cuisine-tag{
+    display:inline-block;
+    background:var(--dora-yellow);
+    color:#5A4400;
+    font-size:0.72rem;
+    font-weight:800;
+    padding:3px 11px;
+    border-radius:999px;
+    margin-bottom:8px;
+  }
+  .card-top h3{
+    color:#fff;
+    font-size:1.15rem;
+    margin:0;
+    line-height:1.25;
+  }
+  .card-top .level{
+    color:#D9F1FF;
+    font-size:0.78rem;
+    font-weight:700;
+    margin-top:4px;
+  }
+  .card-body{
+    padding:16px 18px 18px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    flex:1;
+  }
+  .meta-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .rating-block{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .stars{color:var(--dora-yellow);font-size:1rem;letter-spacing:1px;}
+  .stars .empty{color:#E3E9EE;}
+  .rating-num{font-weight:800;font-size:0.9rem;color:var(--ink);}
+  .rating-source{font-size:0.7rem;color:var(--ink-soft);font-weight:600;}
+  .price-tag{
+    font-weight:800;
+    color:var(--dora-red);
+    font-size:0.95rem;
+    letter-spacing:1px;
+  }
+  .price-tag .dim{color:#E3E9EE;}
+  .desc{
+    font-size:0.85rem;
+    color:var(--ink-soft);
+    line-height:1.45;
+    margin:0;
+    flex:1;
+  }
+  .card-actions{
+    display:flex;
+    gap:8px;
+    margin-top:4px;
+  }
+  .btn{
+    flex:1;
+    text-align:center;
+    padding:10px 8px;
+    border-radius:999px;
+    font-weight:800;
+    font-size:0.82rem;
+    cursor:pointer;
+    border:none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .btn:hover{filter:brightness(1.06);transform:translateY(-1px);}
+  .btn-map{
+    background:#EAF7FF;
+    color:var(--dora-blue-deep);
+    border:2px solid var(--dora-blue);
+  }
+  .btn-reserve{
+    background:var(--dora-red);
+    color:#fff;
+    box-shadow:0 3px 0 #B4241A;
+  }
+  .btn svg{width:14px;height:14px;flex-shrink:0;}
+
+  .empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--ink-soft);
+    font-weight:700;
+    display:none;
+  }
+  .empty-state.show{display:block;}
+
+  footer{
+    text-align:center;
+    padding:30px 20px 50px;
+    color:var(--ink-soft);
+    font-size:0.8rem;
+    font-weight:600;
+  }
+  footer .note{
+    max-width:600px;
+    margin:0 auto 8px;
+    opacity:.85;
+  }
+
+  @media (max-width:520px){
+    .hero{padding:40px 16px 30px;}
+    .pocket{padding:20px 16px 18px;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="credit-bar">
+    <span>Made with ❤️ by <strong>Dean Chong</strong></span>
+    <a class="whatsapp-pill" href="https://wa.me/6594551797" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M17.6 6.32A7.85 7.85 0 0 0 12.05 4a7.94 7.94 0 0 0-6.87 11.87L4 20l4.24-1.11a7.9 7.9 0 0 0 3.8.97h0a7.94 7.94 0 0 0 7.94-7.94 7.9 7.9 0 0 0-2.38-5.6zm-5.55 12.2h0a6.6 6.6 0 0 1-3.36-.92l-.24-.14-2.5.66.67-2.44-.16-.25a6.6 6.6 0 0 1 10.2-8.2 6.56 6.56 0 0 1 1.94 4.67 6.62 6.62 0 0 1-6.55 6.62zm3.6-4.94c-.2-.1-1.17-.58-1.35-.64-.18-.07-.31-.1-.44.1s-.51.64-.62.77-.23.15-.42.05a5.4 5.4 0 0 1-1.6-.98 5.9 5.9 0 0 1-1.1-1.35c-.11-.2 0-.3.09-.4s.2-.23.3-.35.13-.2.2-.33.03-.25 0-.35-.44-1.06-.6-1.45c-.16-.38-.32-.33-.44-.33h-.38a.72.72 0 0 0-.52.24 2.2 2.2 0 0 0-.68 1.63c0 .96.7 1.9.8 2.03s1.37 2.1 3.33 2.94c.46.2.83.32 1.11.4.47.15.9.13 1.24.08.38-.06 1.17-.48 1.34-.94s.17-.86.12-.94-.18-.13-.38-.23z"/></svg>
+      WhatsApp
+    </a>
+  </div>
+
+  <section class="hero">
+    <svg class="bell" viewBox="0 0 100 100">
+      <circle cx="50" cy="46" r="34" fill="#FFD400" stroke="#5A4400" stroke-width="2.5"/>
+      <line x1="16" y1="46" x2="84" y2="46" stroke="#5A4400" stroke-width="2.5"/>
+      <circle cx="50" cy="60" r="6" fill="#5A4400"/>
+      <path d="M40 20 Q50 8 60 20" fill="none" stroke="#5A4400" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <h1>ION Orchard <span>Food</span> Directory</h1>
+    <p>Every pocket of ION Orchard's dining scene — filtered by cuisine and price, with ratings, maps, and reservations, Doraemon-style.</p>
+  </section>
+
+  <div class="pocket-wrap">
+    <div class="pocket">
+      <div class="pocket-inner">
+        <div class="search-row">
+          <input type="text" id="searchInput" placeholder="🔍 Search by restaurant name...">
+          <button class="btn-random" id="randomBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h4l3.5 5L15 4h5v2h-3.9l-4 5.7L16.1 18H20v2h-5l-3.5-5L8 20H3v-2h3.9l4-5.7L6.9 6H3V4h1zm12.5 1.5L18 8l1.5-2.5L17 4l-.5 1.5zM7 15.5 5.5 18 4 16.5 5.5 14 7 15.5z"/></svg>
+            Random
+          </button>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Cuisine</span>
+          <div class="chip-row" id="cuisineChips"></div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Price</span>
+          <div class="chip-row" id="priceChips"></div>
+        </div>
+        <div class="results-count" id="resultsCount"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="empty-state" id="emptyState">😿 No stores match your filters — try clearing a few!</div>
+
+  <footer>
+    <p class="note">Ratings shown are indicative reference points — tap "Maps &amp; Reviews" on any store to see live Google ratings and reviews. Store list, units and hours may change; always check ionorchard.com for the latest.</p>
+    <p>ION Orchard · 2 Orchard Turn, Singapore 238801 · Open daily 10am – 10pm</p>
+  </footer>
+
+<script>
+const stores = [
+  {name:"Imperial Treasure Fine Teochew Cuisine", cuisine:"Chinese", level:"L4", price:4, rating:4.4, desc:"Refined Teochew fine dining known for braised specialties and seafood classics."},
+  {name:"PUTIEN", cuisine:"Chinese", level:"L4", price:3, rating:4.3, desc:"Award-winning Fuzhou/Putian cuisine — famous for Heng Hwa bee hoon and braised dishes."},
+  {name:"TWG Tea", cuisine:"Cafe & Tea", level:"L1", price:3, rating:4.2, desc:"Luxury tea salon serving fine teas alongside all-day dining and pastries."},
+  {name:"The 1872 Clipper Tea Co.", cuisine:"Cafe & Tea", level:"B2", price:2, rating:4.1, desc:"Singapore heritage tea house with classic blends and light bites."},
+  {name:"Common Man Coffee Roasters", cuisine:"Cafe & Western", level:"B2", price:2, rating:4.3, desc:"Specialty coffee roaster with an all-day brunch and Western menu, grab-and-go friendly."},
+  {name:"Surrey Hills Grocer", cuisine:"Cafe & Western", level:"L5", price:3, rating:4.2, desc:"Australian-style cafe and gourmet grocer serving brunch, pasta and fusion Western fare."},
+  {name:"Puzzle Coffee", cuisine:"Cafe & Tea", level:"B2", price:2, rating:4.4, desc:"Cosy specialty coffee bar loved for its brews and quick pastries."},
+  {name:"Cafe Nesuto", cuisine:"Cafe & Western", level:"L4", price:3, rating:4.3, desc:"Homegrown patisserie-cafe with signature mains like miso chicken and exclusive cakes."},
+  {name:"Sen-ryo", cuisine:"Japanese", level:"L3", price:4, rating:4.5, desc:"Wallet-friendly gourmet Japanese sets — the premium bento and tenderloin sets are favourites."},
+  {name:"Teppei", cuisine:"Japanese", level:"L4", price:4, rating:4.4, desc:"Award-winning Japanese dine-in famed for kaisendon sashimi rice bowls."},
+  {name:"Kyo Watami", cuisine:"Japanese", level:"L4", price:3, rating:4.1, desc:"Japanese hotpot and izakaya-style shabu shabu in a cosy setting."},
+  {name:"Tempura Tendon Tenya", cuisine:"Japanese", level:"B4", price:2, rating:4.0, desc:"Renowned Japanese tendon chain serving crisp tempura rice bowls."},
+  {name:"Seoul Yummy", cuisine:"Korean", level:"B3", price:2, rating:4.0, desc:"Korean comfort food with K-pop vibes — fried chicken, bibimbap and more."},
+  {name:"Let's Eat!", cuisine:"Local & Singaporean", level:"B4", price:1, rating:4.1, desc:"Local & Penang hawker favourites — Teochew fishball noodle, curry rice, assam laksa."},
+  {name:"Sally's", cuisine:"Local & Singaporean", level:"B4", price:1, rating:3.9, desc:"Casual Singaporean diner by Neo Group — chicken chop, fish & chips, kopi & toast."},
+  {name:"East Coast Lagoon Food Village (Prawn Noodle)", cuisine:"Local & Singaporean", level:"B4", price:1, rating:4.2, desc:"Hawker-style prawn noodle stall bringing East Coast flavours into ION."},
+  {name:"Food Opera", cuisine:"Local & Singaporean", level:"B4", price:1, rating:4.0, desc:"Polished hawker food court with a wide spread of Asian and local favourites."},
+  {name:"Hawker Street", cuisine:"Local & Singaporean", level:"B4", price:1, rating:4.0, desc:"Modern indoor hawker street — satay, nasi lemak, fried carrot cake and more."},
+  {name:"4Fingers Crispy Chicken", cuisine:"Fast Food", level:"B4", price:1, rating:4.0, desc:"Korean-style crispy fried chicken chain, quick and casual."},
+  {name:"Saveur Art", cuisine:"Western & French", level:"L4", price:3, rating:4.1, desc:"Contemporary French-inspired dining from the Saveur Group of Restaurants."},
+  {name:"Venchi", cuisine:"Dessert & Gelato", level:"B4", price:2, rating:4.4, desc:"Italian gourmet chocolate and artisan gelato with over a century of tradition."},
+  {name:"Awfully Chocolate", cuisine:"Dessert", level:"B4", price:1, rating:4.2, desc:"Homegrown chocolate specialist known for its dark chocolate cakes."},
+  {name:"YAMI Yogurt", cuisine:"Dessert", level:"B4", price:1, rating:4.0, desc:"Self-serve frozen yogurt bar with rotating flavours and toppings."},
+];
+
+const CUISINES = ["All", ...Array.from(new Set(stores.map(s=>s.cuisine))).sort()];
+const PRICES = ["All", 1,2,3,4,5];
+
+let activeCuisine = "All";
+let activePrice = "All";
+let searchTerm = "";
+
+const cuisineChipsEl = document.getElementById('cuisineChips');
+const priceChipsEl = document.getElementById('priceChips');
+const gridEl = document.getElementById('grid');
+const emptyEl = document.getElementById('emptyState');
+const countEl = document.getElementById('resultsCount');
+const searchInput = document.getElementById('searchInput');
+
+function starString(n, max){
+  let out = '';
+  for(let i=1;i<=max;i++){
+    out += i<=Math.round(n) ? '★' : '<span class="empty">★</span>';
+  }
+  return out;
+}
+
+function mapsUrl(name){
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name + ' ION Orchard Singapore')}`;
+}
+
+function reserveUrl(name){
+  return `https://www.google.com/search?q=${encodeURIComponent(name + ' ION Orchard reservation booking')}`;
+}
+
+function renderChips(){
+  cuisineChipsEl.innerHTML = CUISINES.map(c =>
+    `<button class="chip ${c===activeCuisine ? 'active':''}" data-cuisine="${c}">${c}</button>`
+  ).join('');
+  priceChipsEl.innerHTML = PRICES.map(p =>
+    `<button class="chip price-chip ${p===activePrice ? 'active':''}" data-price="${p}">${p==="All" ? 'All' : '$'.repeat(p)}</button>`
+  ).join('');
+
+  cuisineChipsEl.querySelectorAll('.chip').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      activeCuisine = btn.dataset.cuisine;
+      renderChips();
+      renderGrid();
+    });
+  });
+  priceChipsEl.querySelectorAll('.chip').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const val = btn.dataset.price;
+      activePrice = val === "All" ? "All" : Number(val);
+      renderChips();
+      renderGrid();
+    });
+  });
+}
+
+function renderGrid(){
+  const filtered = stores.filter(s=>{
+    const matchCuisine = activeCuisine === "All" || s.cuisine === activeCuisine;
+    const matchPrice = activePrice === "All" || s.price === activePrice;
+    const matchSearch = s.name.toLowerCase().includes(searchTerm.toLowerCase());
+    return matchCuisine && matchPrice && matchSearch;
+  });
+
+  countEl.innerHTML = `Showing <b>${filtered.length}</b> of ${stores.length} stores`;
+
+  if(filtered.length === 0){
+    gridEl.innerHTML = '';
+    emptyEl.classList.add('show');
+    return;
+  }
+  emptyEl.classList.remove('show');
+
+  gridEl.innerHTML = filtered.map(s => `
+    <div class="card" data-name="${s.name.replace(/"/g,'&quot;')}">
+      <div class="card-top">
+        <span class="cuisine-tag">${s.cuisine}</span>
+        <h3>${s.name}</h3>
+        <div class="level">📍 ${s.level}, ION Orchard</div>
+      </div>
+      <div class="card-body">
+        <div class="meta-row">
+          <div class="rating-block">
+            <span class="stars">${starString(s.rating,5)}</span>
+            <span class="rating-num">${s.rating.toFixed(1)}</span>
+          </div>
+          <span class="price-tag">${'★'.repeat(s.price)}<span class="dim">${'★'.repeat(5-s.price)}</span></span>
+        </div>
+        <div class="rating-source">Google rating (indicative) · tap Maps for live reviews</div>
+        <p class="desc">${s.desc}</p>
+        <div class="card-actions">
+          <a class="btn btn-map" href="${mapsUrl(s.name)}" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C7.6 2 4 5.6 4 10c0 6 8 12 8 12s8-6 8-12c0-4.4-3.6-8-8-8zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>
+            Maps &amp; Reviews
+          </a>
+          <a class="btn btn-reserve" href="${reserveUrl(s.name)}" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.9 21 3 13.1 3 3c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.3 1.1L6.6 10.8z"/></svg>
+            Reserve
+          </a>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+searchInput.addEventListener('input', (e)=>{
+  searchTerm = e.target.value;
+  renderGrid();
+});
+
+const randomBtn = document.getElementById('randomBtn');
+randomBtn.addEventListener('click', ()=>{
+  const currentlyShown = stores.filter(s=>{
+    const matchCuisine = activeCuisine === "All" || s.cuisine === activeCuisine;
+    const matchPrice = activePrice === "All" || s.price === activePrice;
+    const matchSearch = s.name.toLowerCase().includes(searchTerm.toLowerCase());
+    return matchCuisine && matchPrice && matchSearch;
+  });
+  const pool = currentlyShown.length ? currentlyShown : stores;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+
+  document.querySelectorAll('.card.picked').forEach(c=>c.classList.remove('picked'));
+
+  const cardEl = Array.from(gridEl.querySelectorAll('.card')).find(c => c.dataset.name === pick.name);
+  if(cardEl){
+    cardEl.scrollIntoView({behavior:'smooth', block:'center'});
+    cardEl.classList.add('picked');
+    setTimeout(()=>cardEl.classList.remove('picked'), 1300);
+  } else {
+    // pick isn't in the current filtered view (pool fallback to all stores) — reset filters then show it
+    activeCuisine = "All";
+    activePrice = "All";
+    searchTerm = "";
+    searchInput.value = "";
+    renderChips();
+    renderGrid();
+    requestAnimationFrame(()=>{
+      const el = Array.from(gridEl.querySelectorAll('.card')).find(c => c.dataset.name === pick.name);
+      if(el){
+        el.scrollIntoView({behavior:'smooth', block:'center'});
+        el.classList.add('picked');
+        setTimeout(()=>el.classList.remove('picked'), 1300);
+      }
+    });
+  }
+});
+
+renderChips();
+renderGrid();
+</script>
+</body>
+</html>

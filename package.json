@@ -1,0 +1,10 @@
+{
+  "name": "ion-orchard-food-directory",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Doraemon-themed food directory for ION Orchard, by Dean Chong",
+  "scripts": {
+    "dev": "npx serve .",
+    "start": "npx serve ."
+  }
+}
